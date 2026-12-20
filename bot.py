@@ -1,30 +1,26 @@
-PHP Telegram Webhook Bot Code
-​Includes Webhook handling, JSON Inline Buttons, and Response triggers
-​<![CDATA[
-<?php
-// Telegram Bot Token
-define('BOT_TOKEN', '9051791548:AAGiBL4b9Uz9dWi8EEajd58okXhCbP0eOWQ');
-​// Get incoming update from Telegram webhook
-$content = file_get_contents("php://input");
-$update = json_decode($content, true);
-​if (!$update) {
-exit;
-}
-​// Handle callback queries (Inline Button clicks)
-if (isset($update['callback_query'])) {
-$callbackQuery =$update['callback_query'];
-$callbackQueryId =$callbackQuery['id'];
-$chatId =$callbackQuery['message']['chat']['id'];
-$data =$callbackQuery['data'];
-​}
-​// Handle standard text messages (/start command)
-if (isset($update['message'])) {
-$message =$update['message'];
-$chatId =$message['chat']['id'];
-$text = isset($message['text']) ? trim($message['text']) : '';
-​}
-​// Helper function to make Telegram API requests
-function apiRequest($method, $parameters) {$url = "api.telegram.org" . BOT_TOKEN . "/" . $method;
-​}
-?>
-]]>
+import os
+from telegram import Update
+from telegram.ext import ApplicationBuilder, ContextTypes, MessageHandler, filters
+
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "9051791548:AAGiBL4b9Uz9dWi8EEajd58okXhCbP0eOWQ")
+KEY = "DK-VIP-MQH4QN"
+
+async def auto_reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.message
+    if message and message.text:
+        # उपयोगकर्ता के संदेश का उत्तर दें और कुंजी भेजें
+        reply_text = f"नमस्कार! आपकी कुंजी है: {KEY}"
+        await message.reply_text(reply_text)
+
+def main():
+    application = ApplicationBuilder().token(TOKEN).build()
+    
+    # सभी आने वाले टेक्स्ट संदेशों पर ऑटो-रिप्लाई हैंडलर जोड़ें
+    echo_handler = MessageHandler(filters.TEXT &amp; (~filters.COMMAND), auto_reply)
+    application.add_handler(echo_handler)
+    
+    print("बॉट शुरू हो गया है...")
+    application.run_polling()
+
+if __name__ == '__main__':
+    main()
